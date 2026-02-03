@@ -27,3 +27,13 @@ func (r *Repository) Upadate(task *Task) error {
 func (r *Repository) Delete(id string) error {
 	return r.db.Delete(&Task{}, "id=?", id).Error
 }
+
+func (r *Repository) FindWithQuery(q TaskQuery, tasks *[]Task, total *int64) error {
+	db := r.db.Where(&Task{})
+	if q.Completed != nil {
+		db = db.Where("is_completed=?", *q.Completed)
+	}
+	if q.Search != nil {
+		db = db.Where("title ILike ?", q)
+	}
+}
